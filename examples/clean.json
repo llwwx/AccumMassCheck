@@ -1,0 +1,19 @@
+{
+  "updates": [
+    {
+      "id": "a",
+      "microbatches": [
+        {
+          "count": 3,
+          "reduction": "mean",
+          "scale": 0.75
+        },
+        {
+          "count": 1,
+          "reduction": "mean",
+          "scale": 0.25
+        }
+      ]
+    }
+  ]
+}
