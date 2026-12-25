@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="AccumMassCheck Banner" width="100%"/>
+<img src="assets/banner.zh-CN.svg" alt="AccumMassCheck Banner" width="100%"/>
 
 <br/>
 
@@ -8,7 +8,7 @@
 零第三方依赖的梯度累积权重诊断工具——用纯数学核验每个有效样本或 Token 是否获得精确的全局平均权重，避免白白浪费算力。
 
 <p align="center">
-  <img src="assets/badges.svg" alt="Python 3.11+, 零运行时依赖, v0.1.0, Ruff, 0BSD 许可证" height="22"/>
+  <img src="assets/badges.zh-CN.svg" alt="Python 3.11+, 零运行时依赖, v0.1.0, Ruff, 0BSD 许可证" height="22"/>
 </p>
 
 [English](README.md) · **简体中文**
@@ -29,8 +29,35 @@
 **AccumMassCheck** 提供纯本地、确定性的离线审计：只需提供各 microbatch 的有效单位数 `count`、归约方式（`mean` 或 `sum`）及合并缩放系数 `scale`，即可算出**理想缩放比例**、**单样本/单 Token 相对增益**与**有效总质量**——**纯 Python 3.11+ 标准库，无需 GPU、API Key 或网络连接**。
 
 <p align="center">
-  <img src="assets/bias-diagram.svg" alt="朴素 1/K 均值缩放与精确全局平均对比示意图" width="100%"/>
+  <img src="assets/concept.zh-CN.svg" alt="朴素 1/K 均值缩放与精确全局平均对比示意图" width="100%"/>
 </p>
+
+### 只改一处，验证判定边界
+
+在内存中修改通过检查的样例，观察判定如何改变。原文件保持不变。
+
+```python
+import json
+from pathlib import Path
+from accummasscheck import analyze
+
+path = Path("examples/clean.json")
+payload = json.loads(path.read_text(encoding="utf-8"))
+assert analyze(payload, path.parent)["ok"]
+payload["updates"][0]["microbatches"][0]["scale"] = 0.5
+report = analyze(payload, path.parent)
+assert not report["ok"]
+print(report["summary"])
+```
+
+预期摘要
+
+```json
+{
+  "updates": 1,
+  "bad_microbatches": 1
+}
+```
 
 ## 快速上手
 
@@ -58,7 +85,7 @@ python accummasscheck.py examples/flagged.json --json
 ```
 
 <p align="center">
-  <img src="assets/demo.svg" alt="AccumMassCheck CLI 正常与异常样例输出展示" width="100%"/>
+  <img src="assets/demo.zh-CN.svg" alt="AccumMassCheck CLI 正常与异常样例输出展示" width="100%"/>
 </p>
 
 ## 数学原理
@@ -191,7 +218,7 @@ ruff format --check .
 python -m unittest discover -s tests -v
 
 # 构建 wheel/sdist、安装并执行发布后 CLI 冒烟验证
-python -m pip install build
+python -m pip install build "ruff==0.17.8"
 python -m build
 python -m pip install dist/*.whl
 python tools/check_release.py

@@ -32,6 +32,35 @@ Gradient accumulation looks deceptively simple—divide each microbatch's mean l
   <img src="assets/bias-diagram.svg" alt="Naive 1/K microbatch averaging versus exact count-weighted global mean" width="100%"/>
 </p>
 
+<img src="assets/concept.svg" alt="Compare clean and flagged examples · bad_microbatches" width="100%">
+
+### A single change that triggers review
+
+Modify the passing example in memory. The original file stays intact.
+
+```python
+import json
+from pathlib import Path
+from accummasscheck import analyze
+
+path = Path("examples/clean.json")
+payload = json.loads(path.read_text(encoding="utf-8"))
+assert analyze(payload, path.parent)["ok"]
+payload["updates"][0]["microbatches"][0]["scale"] = 0.5
+report = analyze(payload, path.parent)
+assert not report["ok"]
+print(report["summary"])
+```
+
+Expected summary
+
+```json
+{
+  "updates": 1,
+  "bad_microbatches": 1
+}
+```
+
 ## Quick Start
 
 Requires **Python 3.11+** only—implemented in a single pure-stdlib module ([`accummasscheck.py`](accummasscheck.py)).
@@ -231,7 +260,7 @@ ruff format --check .
 python -m unittest discover -s tests -v
 
 # Build wheel & sdist, install, and verify installed CLI
-python -m pip install build
+python -m pip install build "ruff==0.17.8"
 python -m build
 python -m pip install dist/*.whl
 python tools/check_release.py
