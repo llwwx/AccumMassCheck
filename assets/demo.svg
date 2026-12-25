@@ -1,15 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img"><title>AccumMassCheck actual fixture results</title>
-<rect width="1200" height="680" rx="26" fill="#101827"/>
-<path d="M0 0 H1200 V8 H0Z" fill="#75b8f6"/>
-<text x="60" y="65" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#93a6bf">LOCAL TOOLS / VERIFIED FIXTURES</text>
-<text x="60" y="125" font-family="sans-serif" font-size="54" font-weight="700" fill="#f3f7ff">AccumMassCheck</text>
-<text x="60" y="165" font-family="sans-serif" font-size="22" fill="#b9c9df">Find unequal microbatch reduction bias before training.</text>
-<rect x="60" y="210" width="520" height="390" rx="22" fill="#182438" stroke="#34465f"/>
-<circle cx="98" cy="252" r="8" fill="#52d9b0"/><text x="120" y="259" font-size="20" font-family="sans-serif" font-weight="600" fill="#52d9b0">CLEAN • exit 0</text>
-<text x="90" y="307" font-size="19" font-family="monospace" fill="#cdd8e7">updates</text><text x="550" y="307" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">1</text><path d="M90 320 H550" stroke="#2c3d55"/>
-<text x="90" y="352" font-size="19" font-family="monospace" fill="#cdd8e7">bad microbatches</text><text x="550" y="352" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">0</text><path d="M90 365 H550" stroke="#2c3d55"/>
-<rect x="620" y="210" width="520" height="390" rx="22" fill="#182438" stroke="#34465f"/>
-<circle cx="658" cy="252" r="8" fill="#ffad85"/><text x="680" y="259" font-size="20" font-family="sans-serif" font-weight="600" fill="#ffad85">FLAGGED • exit 1</text>
-<text x="650" y="307" font-size="19" font-family="monospace" fill="#cdd8e7">updates</text><text x="1110" y="307" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">1</text><path d="M650 320 H1110" stroke="#2c3d55"/>
-<text x="650" y="352" font-size="19" font-family="monospace" fill="#cdd8e7">bad microbatches</text><text x="1110" y="352" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">2</text><path d="M650 365 H1110" stroke="#2c3d55"/>
-<text x="60" y="646" font-size="18" font-family="monospace" fill="#8da9c6">Actual synthetic fixture runs • Python 3.11+ • no API or GPU required</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 364" width="960" height="364" role="img" aria-label="AccumMassCheck CLI output for clean and flagged fixtures">
+  <rect x="2" y="2" width="956" height="360" rx="14" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+
+  <path d="M 2 16 Q 2 2 16 2 L 944 2 Q 958 2 958 16 L 958 38 L 2 38 Z" fill="#161B22"/>
+  <line x1="2" y1="38" x2="958" y2="38" stroke="#30363D" stroke-width="1"/>
+  <circle cx="22" cy="20" r="6" fill="#FF5F56"/>
+  <circle cx="42" cy="20" r="6" fill="#FFBD2E"/>
+  <circle cx="62" cy="20" r="6" fill="#27C93F"/>
+  <text x="480" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8B949E">accummasscheck — CLI summary &amp; JSON diagnostics</text>
+
+  <!-- Left Pane: Human-readable CLI -->
+  <g xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">
+    <text x="24" y="68"><tspan fill="#3FB950" font-weight="700">$ </tspan><tspan fill="#E6EDF3">accummasscheck examples/clean.json</tspan></text>
+    <text x="24" y="92"><tspan fill="#E6EDF3" font-weight="700">AccumMassCheck</tspan><tspan fill="#484F58">  |  </tspan><tspan fill="#3FB950" font-weight="700">PASS</tspan></text>
+    <text x="24" y="112" fill="#C9D1D9">  updates                    1</text>
+    <text x="24" y="130" fill="#C9D1D9">  bad_microbatches           0</text>
+    <text x="24" y="148" fill="#8B949E">  use --json for diagnostic details</text>
+    <rect x="24" y="158" width="84" height="20" rx="4" fill="#064E3B" stroke="#10B981" stroke-width="0.8"/>
+    <text x="66" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6EE7B7">exit code 0</text>
+
+    <line x1="24" y1="196" x2="438" y2="196" stroke="#21262D" stroke-width="1"/>
+
+    <text x="24" y="224"><tspan fill="#3FB950" font-weight="700">$ </tspan><tspan fill="#E6EDF3">accummasscheck examples/flagged.json</tspan></text>
+    <text x="24" y="248"><tspan fill="#E6EDF3" font-weight="700">AccumMassCheck</tspan><tspan fill="#484F58">  |  </tspan><tspan fill="#F85149" font-weight="700">REVIEW</tspan></text>
+    <text x="24" y="268" fill="#C9D1D9">  updates                    1</text>
+    <text x="24" y="286" fill="#F85149" font-weight="700">  bad_microbatches           2</text>
+    <text x="24" y="304" fill="#8B949E">  use --json for diagnostic details</text>
+    <rect x="24" y="314" width="84" height="20" rx="4" fill="#490202" stroke="#F85149" stroke-width="0.8"/>
+    <text x="66" y="328" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFA198">exit code 1</text>
+  </g>
+
+  <!-- Vertical divider -->
+  <line x1="458" y1="54" x2="458" y2="344" stroke="#30363D" stroke-width="1"/>
+
+  <!-- Right Pane: JSON output excerpt -->
+  <g xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">
+    <text x="478" y="68"><tspan fill="#3FB950" font-weight="700">$ </tspan><tspan fill="#E6EDF3">accummasscheck examples/flagged.json --json</tspan></text>
+    <text x="478" y="92" fill="#8B949E">{</text>
+    <text x="478" y="110"><tspan fill="#79C0FF">  "schema_version"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">1</tspan><tspan fill="#8B949E">,</tspan>  <tspan fill="#79C0FF">"ok"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FF7B72" font-weight="700">false</tspan><tspan fill="#8B949E">,</tspan></text>
+    <text x="478" y="128"><tspan fill="#79C0FF">  "summary"</tspan><tspan fill="#8B949E">: { </tspan><tspan fill="#79C0FF">"updates"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">1</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"bad_microbatches"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FF7B72" font-weight="700">2</tspan><tspan fill="#8B949E"> },</tspan></text>
+    <text x="478" y="146"><tspan fill="#79C0FF">  "details"</tspan><tspan fill="#8B949E">: { </tspan><tspan fill="#79C0FF">"updates"</tspan><tspan fill="#8B949E">: [{</tspan></text>
+    <text x="478" y="164"><tspan fill="#79C0FF">    "id"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">"a"</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"units"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">4</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"actual_mass"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">1.0</tspan><tspan fill="#8B949E">,</tspan></text>
+    <text x="478" y="182"><tspan fill="#79C0FF">    "microbatches"</tspan><tspan fill="#8B949E">: [</tspan></text>
+    <rect x="474" y="190" width="462" height="58" rx="5" fill="#F59E0B" fill-opacity="0.09"/>
+    <text x="478" y="206"><tspan fill="#8B949E">      { </tspan><tspan fill="#79C0FF">"microbatch"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">0</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"count"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">3</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"applied_scale"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FBBF24">0.5</tspan><tspan fill="#8B949E">,</tspan></text>
+    <text x="478" y="224"><tspan fill="#79C0FF">        "ideal_scale"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#3FB950">0.75</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"unit_gain"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FBBF24" font-weight="700">0.6667</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"pass"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FF7B72">false</tspan><tspan fill="#8B949E"> },</tspan></text>
+    <rect x="474" y="254" width="462" height="58" rx="5" fill="#F85149" fill-opacity="0.10"/>
+    <text x="478" y="270"><tspan fill="#8B949E">      { </tspan><tspan fill="#79C0FF">"microbatch"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">1</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"count"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#A5D6FF">1</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"applied_scale"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FF7B72">0.5</tspan><tspan fill="#8B949E">,</tspan></text>
+    <text x="478" y="288"><tspan fill="#79C0FF">        "ideal_scale"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#3FB950">0.25</tspan><tspan fill="#8B949E">, </tspan><tspan fill="#79C0FF">"unit_gain"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FF7B72" font-weight="700">2.0</tspan><tspan fill="#8B949E">,    </tspan><tspan fill="#79C0FF">"pass"</tspan><tspan fill="#8B949E">: </tspan><tspan fill="#FF7B72">false</tspan><tspan fill="#8B949E"> }</tspan></text>
+    <text x="478" y="328" fill="#8B949E">    ]}]}</text>
+  </g>
+</svg>
