@@ -1,0 +1,22 @@
+{
+  "updates": [
+    {
+      "id": "rank-tail",
+      "microbatches": [
+        {
+          "count": 3,
+          "reduction": "mean",
+          "scale": 1,
+          "worker": 0
+        },
+        {
+          "count": 1,
+          "reduction": "mean",
+          "scale": 1,
+          "worker": 1
+        }
+      ],
+      "worker_count": 2
+    }
+  ]
+}

@@ -17,6 +17,32 @@ A zero-dependency gradient accumulation weighting auditor—verify that every co
 
 </div>
 
+## One minute · Two workers, unequal token counts
+
+Two ranks contribute 3 and 1 valid tokens. Each backpropagates its local mean with `scale: 1`. After averaging, the last token gets twice its global-mean weight.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python accummasscheck.py examples/rank_tail.json --json
+```
+
+[Input](examples/rank_tail.json) · [Full report](examples/rank_tail.report.json) · Exit `1` · `details.updates[0].microbatches[1]`
+
+```json
+{
+  "microbatch": 1,
+  "count": 1,
+  "applied_scale": 1.0,
+  "ideal_scale": 0.5,
+  "unit_gain": 2.0,
+  "pass": false,
+  "worker": 1
+}
+```
+
+Set `worker_count` on an update when gradients are averaged across equally weighted workers. Tag **every** microbatch with a zero-based `worker` and supply its scale **before** averaging. Each worker must contribute. `worker_units` follows rank order. For this step, use mean scales **1.5 and 0.5**. For a sum use `worker_count / total_units`. Omit both fields for the original single-stream calculation. Uneven participation and custom communication hooks require separate modeling.
+
 ## Why AccumMassCheck?
 
 Gradient accumulation looks deceptively simple—divide each microbatch's mean loss by the number of accumulation steps `K` and call `.backward()`. Yet whenever microbatches contain **different numbers of valid samples or unmasked tokens**, naive `loss.mean() / K` silently corrupts the training objective:

@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Find unequal microbatch reduction bias before training."""
 
 from __future__ import annotations
 
@@ -51,6 +51,24 @@ PROJECT = "AccumMassCheck"
 TAGLINE = "Find unequal microbatch reduction bias before training."
 
 
+def _worker_layout(update, batches):
+    """Validate one synchronized, equally averaged optimizer step."""
+    if "worker_count" not in update:
+        if any("worker" in batch for batch in batches):
+            raise ValueError("worker requires worker_count")
+        return 1, None
+    size = integer(update["worker_count"], 1, 10**6)
+    if size > len(batches):
+        raise ValueError("missing worker contributions")
+    units = [0] * size
+    for batch in batches:
+        worker = integer(batch.get("worker"), 0, size - 1)
+        units[worker] += integer(batch["count"], 1, 10**12)
+    if 0 in units:
+        raise ValueError("missing worker contributions")
+    return size, units
+
+
 def analyze(data, base_dir):
     tol = num(data.get("tolerance", 1e-6))
     if tol < 0:
@@ -64,6 +82,7 @@ def analyze(data, base_dir):
         if not isinstance(k, str) or not k or k in seen or not mb:
             raise ValueError("invalid update")
         seen.add(k)
+        workers, worker_units = _worker_layout(u, mb)
         parsed = []
         for b in mb:
             n = integer(b["count"], 1, 10**12)
@@ -77,18 +96,21 @@ def analyze(data, base_dir):
         mass = 0
         for i, (n, s, r) in enumerate(parsed):
             unit = s / n if r == "mean" else s
-            ratio = unit * total
-            mass += unit * n
+            unit /= workers
+            ratio = num(unit * total)
+            mass = num(mass + unit * n)
             detail.append(
                 {
                     "microbatch": i,
                     "count": n,
                     "applied_scale": s,
-                    "ideal_scale": n / total if r == "mean" else 1 / total,
+                    "ideal_scale": (n if r == "mean" else 1) * workers / total,
                     "unit_gain": ratio,
                     "pass": abs(ratio - 1) <= tol,
                 }
             )
+            if worker_units is not None:
+                detail[-1]["worker"] = mb[i]["worker"]
         failed = sum(not x["pass"] for x in detail)
         bad += failed
         out.append(
@@ -100,6 +122,8 @@ def analyze(data, base_dir):
                 "microbatches": detail,
             }
         )
+        if worker_units is not None:
+            out[-1]["worker_units"] = worker_units
     if not out:
         raise ValueError("need updates")
     return report(not bad, {"updates": len(out), "bad_microbatches": bad}, {"updates": out})
@@ -121,7 +145,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

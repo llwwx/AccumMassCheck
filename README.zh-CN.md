@@ -17,6 +17,32 @@
 
 </div>
 
+## 一分钟上手 · 两个进程的有效词元数不同
+
+两个进程分别有 3 个和 1 个有效词元，都按本地均值反传且 `scale: 1`。进程间求平均后，最后一个词元的权重达到全局均值目标的两倍。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python accummasscheck.py examples/rank_tail.json --json
+```
+
+[完整输入](examples/rank_tail.json) · [完整报告](examples/rank_tail.report.json) · 退出码 `1` · `details.updates[0].microbatches[1]`
+
+```json
+{
+  "microbatch": 1,
+  "count": 1,
+  "applied_scale": 1.0,
+  "ideal_scale": 0.5,
+  "unit_gain": 2.0,
+  "pass": false,
+  "worker": 1
+}
+```
+
+按进程等权平均时，在更新记录中设置 `worker_count`，为每个微批次填写从 0 开始的 `worker` 和**进程间平均前**的系数。每个进程都须贡献样本，`worker_units` 按进程编号排列。本例的均值系数应改为 **1.5 和 0.5**。求和时用 `worker_count / 总有效单元数`。同时省略两字段即可按原单流方式计算。进程缺席或自定义通信钩子需另行建模。
+
 ## 为什么需要 AccumMassCheck？
 
 梯度累积看起来很简单——把每个 microbatch 的均值损失除以累积步数 `K` 再 `.backward()`。但只要不同 microbatch 里的**有效样本数或有效 Token 数不一致**，朴素的 `loss.mean() / K` 就会悄无声息地扭曲优化目标：

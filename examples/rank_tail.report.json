@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "updates": 1,
+    "bad_microbatches": 2
+  },
+  "details": {
+    "updates": [
+      {
+        "id": "rank-tail",
+        "units": 4,
+        "actual_mass": 1.0,
+        "bad_microbatches": 2,
+        "microbatches": [
+          {
+            "microbatch": 0,
+            "count": 3,
+            "applied_scale": 1.0,
+            "ideal_scale": 1.5,
+            "unit_gain": 0.6666666666666666,
+            "pass": false,
+            "worker": 0
+          },
+          {
+            "microbatch": 1,
+            "count": 1,
+            "applied_scale": 1.0,
+            "ideal_scale": 0.5,
+            "unit_gain": 2.0,
+            "pass": false,
+            "worker": 1
+          }
+        ],
+        "worker_units": [
+          3,
+          1
+        ]
+      }
+    ]
+  }
+}
