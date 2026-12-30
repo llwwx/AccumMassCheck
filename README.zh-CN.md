@@ -1,21 +1,18 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="AccumMassCheck Banner" width="100%"/>
+<img src="assets/banner.zh-CN.svg" alt="AccumMassCheck · 两个进程分别贡献 3 个和 1 个词元时的权重变化" width="100%"/>
 
-<br/>
-
-**在开训之前，精准揪出不等长 Microbatch 的梯度累积权重偏差。**<br/>
-零第三方依赖的梯度累积权重诊断工具——用纯数学核验每个有效样本或 Token 是否获得精确的全局平均权重，避免白白浪费算力。
-
-<p align="center">
-  <img src="assets/badges.zh-CN.svg" alt="Python 3.11+, 零运行时依赖, v0.1.0, Ruff, 0BSD 许可证" height="22"/>
-</p>
+**核算不同微批次或进程的有效词元数不一致时，每个词元实际贡献的权重。**
 
 [English](README.md) · **简体中文**
 
 [为什么需要 AccumMassCheck？](#为什么需要-accummasscheck) · [快速上手](#快速上手) · [数学原理](#数学原理) · [接入示例](#接入示例) · [输入与输出规范](#输入与输出规范) · [适用范围与边界](#适用范围与边界)
 
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+, 零运行时依赖, v0.1.0, Ruff, 0BSD 许可证" height="22"/>
+
 </div>
+
+损失的总权重恰好为 **1.0**，仍可能有一个词元被算了两次。训练前先核对每个词元的实际权重，避免整轮训练都沿用有偏的更新。
 
 ## 一分钟上手 · 两个进程的有效词元数不同
 
@@ -59,7 +56,9 @@ python accummasscheck.py examples/rank_tail.json --json
 </p>
 
 <p align="center">
-  <img src="assets/concept.zh-CN.svg" alt="通过与复核样例中的偏差微批次数对比" width="100%"/>
+  <img src="assets/concept.zh-CN.svg" alt="两个进程分别贡献 3 个和 1 个词元时的权重变化" width="100%"/>
+
+短批次的一个词元拿走了一半权重。将两个进程的均值系数分别设为 **1.5 和 0.5**，平均后每个词元恰好占四分之一。
 </p>
 
 ### 只改一处，验证判定边界
@@ -115,7 +114,7 @@ python accummasscheck.py examples/flagged.json --json
 ```
 
 <p align="center">
-  <img src="assets/demo.zh-CN.svg" alt="AccumMassCheck CLI 正常与异常样例输出展示" width="100%"/>
+  <img src="assets/demo.zh-CN.svg" alt="rank_tail.json 的终端结果及退出码 1" width="100%"/>
 </p>
 
 ## 数学原理

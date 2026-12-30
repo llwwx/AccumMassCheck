@@ -1,28 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" role="img" xml:lang="en">
-<title>AccumMassCheck CLI output</title>
-<rect x="0" y="0" width="960" height="364" fill="#0a1426" rx="18" stroke="none"/>
-<text x="29" y="40" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="650" fill="#eff6ff" text-anchor="start">AccumMassCheck</text>
-<text x="928" y="39" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="end">Command line  /  sample runs</text>
-<g xml:space="preserve">
-<rect x="22" y="61" width="451" height="279" fill="#101e32" rx="13" stroke="#304363"/>
-<circle cx="42" cy="85" r="5" fill="#6de6c4"/>
-<text x="57" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="650" fill="#6de6c4" text-anchor="start">Policy passed</text>
-<text x="449" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="end">exit 0</text>
-<rect x="22" y="107" width="451" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="37" y="136" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="550" fill="#79dfff" text-anchor="start">$ accummasscheck examples/clean.json</text>
-<text x="37" y="161" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#6de6c4" text-anchor="start">AccumMassCheck  |  PASS</text>
-<text x="37" y="185" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  updates                    1</text>
-<text x="37" y="209" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  bad_microbatches           0</text>
-<text x="37" y="233" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="start">  use --json for diagnostic details</text>
-<rect x="487" y="61" width="451" height="279" fill="#101e32" rx="13" stroke="#304363"/>
-<circle cx="507" cy="85" r="5" fill="#ffbd7d"/>
-<text x="522" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="650" fill="#ffbd7d" text-anchor="start">Review required</text>
-<text x="914" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="end">exit 1</text>
-<rect x="487" y="107" width="451" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="502" y="136" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="550" fill="#79dfff" text-anchor="start">$ accummasscheck examples/flagged.json</text>
-<text x="502" y="161" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#ffbd7d" text-anchor="start">AccumMassCheck  |  REVIEW</text>
-<text x="502" y="185" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  updates                    1</text>
-<text x="502" y="209" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  bad_microbatches           2</text>
-<text x="502" y="233" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="start">  use --json for diagnostic details</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="title">AccumMassCheck · rank_tail.json</title>
+<desc id="desc">AccumMassCheck  |  REVIEW
+  updates                    1
+  bad_microbatches           2
+  use --json for diagnostic details
+</desc>
+<rect x="0" y="0" width="960" height="364" rx="0" fill="#181c30"/>
+<rect x="550" y="0" width="410" height="364" rx="0" fill="#eff4eb"/>
+<rect x="0" y="0" width="960" height="64" rx="0" fill="#7a91b1" opacity="0.15"/>
+<rect x="550" y="0" width="410" height="64" rx="0" fill="#181c30"/>
+<text x="34" y="41" font-size="20" fill="#f6f3e7" font-weight="500" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">$ python accummasscheck.py examples/rank_tail.json</text>
+<text x="925" y="41" font-size="17" fill="#ffb67f" font-weight="700" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="1.3">EXIT 1</text>
+<g xml:space="preserve" style="white-space:pre">
+<text style="white-space:pre" x="32" y="112" font-size="18" fill="#ffb67f" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">AccumMassCheck  |  REVIEW</text>
+<text style="white-space:pre" x="32" y="155" font-size="18" fill="#f6f3e7" font-weight="500" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">  updates                    1</text>
+<text style="white-space:pre" x="32" y="198" font-size="18" fill="#f6f3e7" font-weight="500" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">  bad_microbatches           2</text>
+<text style="white-space:pre" x="32" y="241" font-size="18" fill="#f6f3e7" font-weight="500" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">  use --json for diagnostic details</text>
+</g>
+<g transform="translate(586 92) rotate(0) scale(1)">
+<text x="0" y="23" font-size="16" fill="#1d6e63" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="1.4">BEFORE AVERAGING</text>
+<text x="0" y="66" font-size="19" fill="#181c30" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">ideal_scale</text>
+<text x="0" y="119" font-size="18" fill="#181c30" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">rank 0</text>
+<rect x="76" y="96" width="168" height="28" rx="3" fill="#97efd6"/>
+<text x="305" y="118" font-size="26" fill="#181c30" font-weight="700" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">1.5</text>
+<text x="0" y="183" font-size="18" fill="#181c30" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">rank 1</text>
+<rect x="76" y="160" width="56" height="28" rx="3" fill="#ffb67f"/>
+<text x="305" y="182" font-size="26" fill="#181c30" font-weight="700" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">0.5</text>
 </g>
 </svg>

@@ -1,21 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="AccumMassCheck Banner" width="100%"/>
+<img src="assets/banner.svg" alt="AccumMassCheck · How averaging a 3-token worker with a 1-token worker changes token weights" width="100%"/>
 
-<br/>
-
-**Find unequal microbatch reduction bias before training.**<br/>
-A zero-dependency gradient accumulation weighting auditor—verify that every contributing sample or token carries exact global-mean weight before you burn GPU hours.
-
-<p align="center">
-  <img src="assets/badges.svg" alt="Python 3.11+, 0 runtime dependencies, v0.1.0, Ruff, 0BSD License" height="22"/>
-</p>
+**Check how much each token contributes when microbatches or workers have unequal valid counts.**
 
 **English** · [简体中文](README.zh-CN.md)
 
 [Why AccumMassCheck?](#why-accummasscheck) · [Quick Start](#quick-start) · [How the Math Works](#how-the-math-works) · [Integration Recipes](#integration-recipes) · [Input & Output Contract](#input--output-contract) · [Scope & Limits](#scope--limits)
 
 </div>
+
+A loss scale can sum to **1.0** while one token counts twice. Inspect the gain of each token before you spend a training run on a biased update.
 
 ## One minute · Two workers, unequal token counts
 
@@ -58,7 +53,9 @@ Gradient accumulation looks deceptively simple—divide each microbatch's mean l
   <img src="assets/bias-diagram.svg" alt="Naive 1/K microbatch averaging versus exact count-weighted global mean" width="100%"/>
 </p>
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · bad_microbatches" width="100%">
+<img src="assets/concept.svg" alt="How averaging a 3-token worker with a 1-token worker changes token weights" width="100%">
+
+The short worker receives half the update for one token. Setting the two mean scales to **1.5 and 0.5** before averaging restores a quarter per token.
 
 ### A single change that triggers review
 
@@ -113,7 +110,7 @@ python accummasscheck.py examples/flagged.json --json
 ```
 
 <p align="center">
-  <img src="assets/demo.svg" alt="AccumMassCheck CLI output for clean and flagged fixtures" width="100%"/>
+  <img src="assets/demo.svg" alt="rank_tail.json · AccumMassCheck terminal output and exit 1" width="100%"/>
 </p>
 
 ## How the Math Works
@@ -278,6 +275,8 @@ usage: accummasscheck [-h] [--version] [--json] input
 - **Offline & deterministic**: Zero remote calls, zero telemetry, zero GPU or framework lock-in.
 
 ## Development & Verification
+
+<img src="assets/badges.svg" alt="Python 3.11+, 0 runtime dependencies, v0.1.0, Ruff, 0BSD License" height="22"/>
 
 The cross-platform GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) verifies lint, formatting, wheel packaging, unit tests, and an out-of-tree CLI smoke check on **Linux, Windows, and macOS** across **Python 3.11 and 3.12**:
 
