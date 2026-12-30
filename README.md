@@ -120,15 +120,15 @@ python accummasscheck.py examples/flagged.json --json
 
 For an optimizer update consisting of microbatches $i = 0, \dots, K-1$, each with valid unit count $n_i \ge 1$, reduction mode $r_i \in \{\text{mean}, \text{sum}\}$, and total applied scalar multiplier $s_i \ge 0$, let $N = \sum_{i} n_i$ be the total contributing units in the update.
 
-The effective weight applied to each individual unit in microbatch $i$ is:
+Let $P$ be `worker_count`, or 1 when omitted. The multiplier $s_i$ is applied before averaging across workers.
 
-$$w_i = \begin{cases} s_i / n_i & \text{if } r_i = \text{mean} \\ s_i & \text{if } r_i = \text{sum} \end{cases}$$
+$$w_i = \begin{cases} s_i / (P n_i) & \text{if } r_i = \text{mean} \\ s_i / P & \text{if } r_i = \text{sum} \end{cases}$$
 
 For an **exact global mean** over all $N$ units, every unit must receive weight $1 / N$. AccumMassCheck evaluates three quantities per update:
 
 | Metric | Formula | Exact Global Mean Target |
 | :--- | :--- | :--- |
-| **`ideal_scale`** | $n_i / N$ (`mean`) or $1 / N$ (`sum`) | The multiplier $s_i$ that yields exact $1/N$ unit weight |
+| **`ideal_scale`** | $P n_i / N$ (`mean`) or $P / N$ (`sum`) | The multiplier $s_i$ that yields exact $1/N$ unit weight |
 | **`unit_gain`** | $w_i \cdot N$ | `1.0` (passes iff $\lvert \text{unit\_gain} - 1 \rvert \le \text{tolerance}$) |
 | **`actual_mass`** | $\sum_i w_i \cdot n_i$ | `1.0` (necessary, **not** sufficient on its own!) |
 
@@ -208,6 +208,8 @@ Top-level value must be a strict JSON object (duplicate keys and `NaN` / `Infini
 | `tolerance` | `number` | No | Non-negative finite float; default `1e-6`. Relative error allowed around `unit_gain == 1.0`. |
 | `updates[].id` | `string` | Yes | Non-empty unique identifier for the update. |
 | `updates[].microbatches` | `list[object]` | Yes | Non-empty list of microbatches contributing to that update. |
+| `updates[].worker_count` | `int` | No | 1 to 1,000,000 equally weighted workers. Each must have at least one microbatch. |
+| `microbatches[].worker` | `int` | Conditional | Required exactly when `worker_count` is present. Use `0 <= worker < worker_count`. |
 | `microbatches[].count` | `int` | Yes | Effective valid samples/tokens (`1 <= count <= 10^12`, booleans rejected). |
 | `microbatches[].reduction` | `"mean" \| "sum"` | Yes | How the microbatch loss reduced its `count` units before scaling. |
 | `microbatches[].scale` | `number` | Yes | Finite float `>= 0` representing all combined scalar multipliers applied to that microbatch loss. |
@@ -215,6 +217,8 @@ Top-level value must be a strict JSON object (duplicate keys and `NaN` / `Infini
 ### Output JSON Schema (`schema_version: 1`)
 
 Guaranteed strict RFC-compliant JSON (`allow_nan=False`). Complete golden outputs are committed in [`examples/clean.report.json`](examples/clean.report.json) and [`examples/flagged.report.json`](examples/flagged.report.json).
+
+The following report comes from `examples/flagged.json`. Distributed updates also record `worker_units` in rank order and the `worker` on each microbatch.
 
 ```json
 {

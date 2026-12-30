@@ -55,7 +55,11 @@ python accummasscheck.py examples/rank_tail.json --json
 **AccumMassCheck** 提供纯本地、确定性的离线审计：只需提供各 microbatch 的有效单位数 `count`、归约方式（`mean` 或 `sum`）及合并缩放系数 `scale`，即可算出**理想缩放比例**、**单样本/单 Token 相对增益**与**有效总质量**——**纯 Python 3.11+ 标准库，无需 GPU、API Key 或网络连接**。
 
 <p align="center">
-  <img src="assets/concept.zh-CN.svg" alt="朴素 1/K 均值缩放与精确全局平均对比示意图" width="100%"/>
+  <img src="assets/bias-diagram.svg" alt="两批分别含 3 个和 1 个样本。等比例缩放使尾批样本权重翻倍，按样本数缩放后每个样本权重均为四分之一。" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="assets/concept.zh-CN.svg" alt="通过与复核样例中的偏差微批次数对比" width="100%"/>
 </p>
 
 ### 只改一处，验证判定边界
@@ -118,15 +122,15 @@ python accummasscheck.py examples/flagged.json --json
 
 设一次参数更新包含 $K$ 个 microbatch（$i = 0, \dots, K-1$），第 $i$ 个 microbatch 含有效样本/Token 数 $n_i \ge 1$、归约方式 $r_i \in \{\text{mean}, \text{sum}\}$、合并后的总标量乘子为 $s_i \ge 0$，总有效单位数为 $N = \sum_i n_i$。
 
-每个有效单位在这次更新中实际分得的权重为：
+令 $P$ 为 `worker_count`，未指定时取 1。$s_i$ 在进程间平均前施加，每个有效单位的实际权重如下。
 
-$$w_i = \begin{cases} s_i / n_i & r_i = \text{mean} \\ s_i & r_i = \text{sum} \end{cases}$$
+$$w_i = \begin{cases} s_i / (P n_i) & r_i = \text{mean} \\ s_i / P & r_i = \text{sum} \end{cases}$$
 
 若要等价于对全部 $N$ 个单位取**精确全局平均**，每个单位的权重必须严格为 $1 / N$。AccumMassCheck 会为每次更新核验以下三个指标：
 
 | 指标 | 计算公式 | 精确全局平均目标值 |
 | :--- | :--- | :--- |
-| **`ideal_scale`** | $n_i / N$（`mean`）或 $1 / N$（`sum`） | 让每个单位权重恰好为 $1/N$ 时应采用的乘子 $s_i$ |
+| **`ideal_scale`** | $P n_i / N$（`mean`）或 $P / N$（`sum`） | 让每个单位权重恰好为 $1/N$ 时应采用的乘子 $s_i$ |
 | **`unit_gain`** | $w_i \cdot N$ | `1.0`（当且仅当 $\lvert \text{unit\_gain} - 1 \rvert \le \text{tolerance}$ 时通过） |
 | **`actual_mass`** | $\sum_i w_i \cdot n_i$ | `1.0`（必要条件，但**绝非充分条件**） |
 
@@ -205,6 +209,8 @@ accummasscheck path/to/schedule.json --json > accum_report.json
 | `tolerance` | `number` | 否 | 非负有限浮点数，默认 `1e-6`，表示 `unit_gain` 相对 `1.0` 允许的最大绝对偏差。 |
 | `updates[].id` | `string` | 是 | 非空且唯一的更新标识。 |
 | `updates[].microbatches` | `list[object]` | 是 | 非空 microbatch 列表。 |
+| `updates[].worker_count` | `int` | 否 | 1 至 1,000,000 个等权进程，每个进程至少提交一个微批次。 |
+| `microbatches[].worker` | `int` | 按条件 | 仅在声明 `worker_count` 时必填，取值满足 `0 <= worker < worker_count`。 |
 | `microbatches[].count` | `int` | 是 | 有效样本或有效 Token 数量（`1 <= count <= 10^12`，拒绝布尔值）。 |
 | `microbatches[].reduction` | `"mean" \| "sum"` | 是 | 该 microbatch 损失在乘以 `scale` 前的归约方式。 |
 | `microbatches[].scale` | `number` | 是 | `>= 0` 的有限浮点数，表示作用于该 microbatch 损失的全部标量乘子之积。 |
@@ -212,6 +218,47 @@ accummasscheck path/to/schedule.json --json > accum_report.json
 ### 输出 JSON 结构（`schema_version: 1`）
 
 严格遵循 RFC JSON 规范（`allow_nan=False`），完整标准输出见 [`examples/clean.report.json`](examples/clean.report.json) 与 [`examples/flagged.report.json`](examples/flagged.report.json)。
+
+以下是 `examples/flagged.json` 的完整输出。多进程更新还会按进程编号列出 `worker_units`，并在各微批次记录 `worker`。
+
+```json
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "updates": 1,
+    "bad_microbatches": 2
+  },
+  "details": {
+    "updates": [
+      {
+        "id": "a",
+        "units": 4,
+        "actual_mass": 1.0,
+        "bad_microbatches": 2,
+        "microbatches": [
+          {
+            "microbatch": 0,
+            "count": 3,
+            "applied_scale": 0.5,
+            "ideal_scale": 0.75,
+            "unit_gain": 0.6666666666666666,
+            "pass": false
+          },
+          {
+            "microbatch": 1,
+            "count": 1,
+            "applied_scale": 0.5,
+            "ideal_scale": 0.25,
+            "unit_gain": 2.0,
+            "pass": false
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 ### CLI 参数与退出码
 
@@ -222,7 +269,7 @@ usage: accummasscheck [-h] [--version] [--json] input
 | 退出码 | 含义 |
 | :---: | :--- |
 | **`0`** | 检查通过——所有更新中的每个 microbatch 均满足容差要求（`ok: true`）。 |
-| **`1`** | 发现偏差——输入合法，但至少有一个 microbatch 超出容差（`ok: false`）。 |
+| **`1`** | 发现偏差——输入合法，但至少一个微批次满足 `abs(unit_gain - 1) > tolerance`（`ok: false`）。 |
 | **`2`** | 输入错误——文件无法读取、JSON 存在重复键或非常规常量、或字段校验失败（错误详情输出到 `stderr`）。 |
 
 ## 适用范围与边界
